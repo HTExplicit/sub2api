@@ -41,12 +41,12 @@ func TestLockAndMergeAccountProbeExtraKeepsLockedSystemPromptBinding(t *testing.
 					"enabled", "rate_sync_enabled", "snapshot", "ollama_session", "ollama_auto", "ollama_snapshot",
 					"system_prompt",
 					"opencode_group_unchanged", "opencode_auto", "opencode_snapshot",
-					"grok_observed_models", "upstream_model_metadata",
-				}).AddRow(true, false, true, nil, nil, nil, nil, nil, nil, test.locked, false, nil, nil, nil, nil))
+					"grok_observed_models", "upstream_model_metadata", "group_sync_enabled",
+				}).AddRow(true, false, true, nil, nil, nil, nil, nil, nil, test.locked, false, nil, nil, nil, nil, nil))
 			account := &service.Account{ID: 41, Platform: service.PlatformOpenAI, Type: service.AccountTypeOAuth, Credentials: map[string]any{"access_token": "test"},
 				Extra: map[string]any{"new_admin_setting": true, service.AccountExtraSystemPromptKey: map[string]any{"mode": "custom", "prompt_id": "stale"}}}
 
-			extra, err := lockAndMergeAccountProbeExtra(context.Background(), client, account, nil, nil)
+			extra, err := lockAndMergeAccountProbeExtra(context.Background(), client, account, service.AccountBillingSettingsUpdate{})
 
 			require.NoError(t, err)
 			require.Equal(t, true, extra["new_admin_setting"])

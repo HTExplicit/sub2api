@@ -45,6 +45,11 @@
           </div>
         </template>
 
+        <template #cell-username="{ row }">
+          <span v-if="row.user?.username?.trim()" class="text-sm text-gray-900 dark:text-white">{{ row.user.username.trim() }}</span>
+          <span v-else class="text-sm text-gray-400 dark:text-gray-500">-</span>
+        </template>
+
         <template #cell-api_key="{ row }">
           <span class="text-sm text-gray-900 dark:text-white">{{ row.api_key?.name || '-' }}</span>
         </template>
@@ -69,6 +74,12 @@
               </div>
               <div class="break-all text-gray-500 dark:text-gray-400">
                 <span class="mr-0.5">↳</span><template v-for="(part, j) in modelParts(row.upstream_model)" :key="j"><wbr v-if="j" /><span data-ui="model-part">{{ part }}</span></template>
+              </div>
+            </div>
+            <div v-else-if="row.response_model && row.response_model !== row.model" class="space-y-0.5">
+              <span class="font-medium text-gray-900 dark:text-white"><template v-for="(part, j) in modelParts(row.model)" :key="j"><wbr v-if="j" /><span data-ui="model-part">{{ part }}</span></template></span>
+              <div class="break-all text-gray-500 dark:text-gray-400" :title="t('usage.responseModel')">
+                <span class="mr-0.5">↳</span>{{ row.response_model }}
               </div>
             </div>
             <span v-else class="font-medium text-gray-900 dark:text-white"><template v-for="(part, j) in modelParts(row.model)" :key="j"><wbr v-if="j" /><span data-ui="model-part">{{ part }}</span></template></span>
@@ -320,7 +331,7 @@
     <div
       v-if="tokenTooltipVisible"
       ref="tokenTooltipRef"
-      class="fixed z-[9999] pointer-events-none -translate-y-1/2"
+      class="fixed z-[9999] pointer-events-none"
       :style="{
         left: tokenTooltipPosition.x + 'px',
         top: tokenTooltipPosition.y + 'px'
@@ -414,7 +425,7 @@
     <div
       v-if="tooltipVisible"
       ref="tooltipRef"
-      class="fixed z-[9999] pointer-events-none -translate-y-1/2"
+      class="fixed z-[9999] pointer-events-none"
       :style="{
         left: tooltipPosition.x + 'px',
         top: tooltipPosition.y + 'px'
@@ -550,6 +561,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
+import { getTooltipPosition } from '@/utils/floatingPanel'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'
 import { formatDateTime, formatReasoningEffort, reasoningEffortValuesEqual } from '@/utils/format'
@@ -719,27 +731,26 @@ const copyUpstreamRequestId = (upstreamRequestId: string) =>
 // pointing at the trigger. Measured once the popover has rendered, so every value stays readable.
 type TooltipPosition = { x: number; y: number; flip: boolean; arrowY: number | null; arrow: boolean }
 const TOOLTIP_GAP = 8
-const VIEWPORT_MARGIN = 8
-const initialTooltipPosition = (trigger: DOMRect): TooltipPosition =>
-  ({ x: trigger.right + TOOLTIP_GAP, y: trigger.top + trigger.height / 2, flip: false, arrowY: null, arrow: true })
+const initialTooltipPosition = (): TooltipPosition =>
+  ({ x: 0, y: 0, flip: false, arrowY: null, arrow: true })
 
 const placeTooltip = (trigger: DOMRect, el: HTMLElement | null, position: TooltipPosition) => {
   if (!el) return
   const { width, height } = el.getBoundingClientRect()
-  const viewportWidth = document.documentElement.clientWidth
-  const viewportHeight = document.documentElement.clientHeight
-  const right = trigger.right + TOOLTIP_GAP
-  const left = trigger.left - TOOLTIP_GAP - width
-  const fitsRight = right + width <= viewportWidth - VIEWPORT_MARGIN
-  const fitsLeft = left >= VIEWPORT_MARGIN
-  position.flip = !fitsRight && fitsLeft
-  position.arrow = fitsRight || fitsLeft
-  position.x = fitsRight ? right : fitsLeft ? left : Math.max(VIEWPORT_MARGIN, viewportWidth - VIEWPORT_MARGIN - width)
-  // the box is centred on y (-translate-y-1/2)
-  const anchorY = trigger.top + trigger.height / 2
-  const half = height / 2
-  position.y = Math.max(VIEWPORT_MARGIN + half, Math.min(anchorY, viewportHeight - VIEWPORT_MARGIN - half))
-  position.arrowY = position.y === anchorY ? null : Math.max(10, Math.min(height - 10, anchorY - position.y + half))
+  const { left, top } = getTooltipPosition(
+    trigger,
+    { width, height },
+    document.documentElement.clientWidth || window.innerWidth,
+    window.innerHeight,
+    'right',
+    TOOLTIP_GAP
+  )
+  const arrowY = trigger.top + trigger.height / 2 - top
+  position.x = left
+  position.y = top
+  position.flip = left === trigger.left - TOOLTIP_GAP - width
+  position.arrow = position.flip || left === trigger.right + TOOLTIP_GAP
+  position.arrowY = Math.max(10, Math.min(height - 10, arrowY))
 }
 
 // the arrow moves to the right edge (mirrored) when the popover sits left of its trigger
@@ -805,7 +816,7 @@ const showTooltip = async (event: MouseEvent, row: AdminUsageLog) => {
   const rect = target.getBoundingClientRect()
   const shown = ++tooltipShowCount
   tooltipData.value = row
-  tooltipPosition.value = initialTooltipPosition(rect)
+  tooltipPosition.value = initialTooltipPosition()
   tooltipVisible.value = true
   await nextTick()
   if (shown === tooltipShowCount && tooltipVisible.value) placeTooltip(rect, tooltipRef.value, tooltipPosition.value)
@@ -822,7 +833,7 @@ const showTokenTooltip = async (event: MouseEvent, row: AdminUsageLog) => {
   const rect = target.getBoundingClientRect()
   const shown = ++tokenTooltipShowCount
   tokenTooltipData.value = row
-  tokenTooltipPosition.value = initialTooltipPosition(rect)
+  tokenTooltipPosition.value = initialTooltipPosition()
   tokenTooltipVisible.value = true
   await nextTick()
   if (shown === tokenTooltipShowCount && tokenTooltipVisible.value) placeTooltip(rect, tokenTooltipRef.value, tokenTooltipPosition.value)
