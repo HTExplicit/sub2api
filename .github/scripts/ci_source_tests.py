@@ -514,3 +514,36 @@ for seed in ("19981bffc2abbaf1", "430233b3de39cf96", "6c31f0fa5746a2cd", "e90985
     SOURCE_TEST_FILES[SERVICE + "testdata/fuzz/FuzzOpenAIResponsesToolSchemaGatesAreNecessary/" + seed] = [
         SERVICE + "openai_responses_tool_schema_scan_test.go",
     ]
+
+# Official v0.2.26 inputs use the existing tests for their changed behavior.
+group(INTERNAL, "handler/admin/account_upstream_billing_probe",
+      "handler/admin/account_upstream_billing_probe")
+group(INTERNAL, "handler/gateway_key_billing", "handler/gateway_key_billing server/routes/gateway_key_billing")
+group(INTERNAL, "handler/openai_images_safety", "handler/openai_images_safety")
+group(INTERNAL, "repository/content_moderation_repo", "repository/content_moderation_repo")
+group(SERVICE, "account_header_override account_header_override_vars", "account_header_override_vars")
+group(SERVICE, "account_test_service_cn_adaptive", "account_test_service_cn_adaptive")
+group(SERVICE, "admin_proxy proxy", "admin_service_proxy_quality admin_proxy_partial_update")
+group(SERVICE, "cline_usage", "cline")
+group(SERVICE, "cn_provider_balance_service", "cn_provider_balance_service")
+group(SERVICE, "command_code_usage", "command_code_usage")
+group(SERVICE, "content_moderation", "content_moderation_queue_lazy")
+group(SERVICE, "content_moderation_image_safety", "content_moderation_image_safety")
+group(SERVICE, "content_moderation_input", "content_moderation_input")
+group(SERVICE, "crs_sync_service", "crs_sync_helpers")
+group(SERVICE, "gateway_tool_rewrite_stream", "gateway_tool_rewrite_stream")
+group(SERVICE, "gateway_upstream_transport_error", "gateway_upstream_transport_error")
+group(SERVICE, "gemini_sse_comment_compat", "gemini_sse_comment_compat")
+group(SERVICE, "gemini_upstream_transport_error", "gemini_upstream_transport_error")
+group(SERVICE, "grok_audio", "grok_audio")
+group(SERVICE, "grok_observed_models", "grok_observed_models_log")
+group(SERVICE, "model_protocol_catalog", "model_protocol_catalog")
+group(SERVICE, "openai_gateway_gemini_thought_signature", "openai_gateway_gemini_thought_signature")
+group(SERVICE, "openai_opencode_session", "openai_opencode_session")
+group(SERVICE, "seedance", "seedance")
+group(SERVICE, "upstream_billing_probe", "upstream_billing_probe admin_account_upstream_billing_probe")
+
+OPENAI = INTERNAL + "pkg/openai/"
+SOURCE_TEST_FILES[OPENAI + "codex_gpt61_sol.json"] = [OPENAI + "constants_test.go"]
+for model in ("gpt5_1", "gpt5_2", "gpt5_5", "gpt5_6", "gpt6_astra", "gpt6_luna", "gpt6_sol"):
+    SOURCE_TEST_FILES[f"{OPENAI}instructions_{model}.txt"] = [OPENAI + "instructions_test.go"]
