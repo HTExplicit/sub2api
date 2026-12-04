@@ -152,7 +152,7 @@ func TestSystemPromptResponsesRetryHTTPBridge(t *testing.T) {
 			c := newOpenAIRejectedFieldTestContext(payload)
 			var writes [][]byte
 
-			result, err := svc.proxyOpenAIWSHTTPBridgeTurn(context.Background(), c, newOpenAIRejectedFieldTestAccount(), "sk-test", payload, len(payload), "gpt-5.5", "", "", "", "", 1,
+			result, err := svc.proxyOpenAIWSHTTPBridgeTurn(context.Background(), c, newOpenAIRejectedFieldTestAccount(), "sk-test", payload, len(payload), "gpt-5.5", "", "", "", "", 1, nil,
 				func(message []byte) error {
 					writes = append(writes, append([]byte(nil), message...))
 					return nil

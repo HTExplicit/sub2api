@@ -12,7 +12,7 @@ does not prove deployment.
 
 - [.downstream/upstream-base](.downstream/upstream-base) records the integrated
   official stable tag.
-- The [v0.2.26 review](.downstream/upstream-review-v0.2.26.md) records the current
+- The [v0.2.27 review](.downstream/upstream-review-v0.2.27.md) records the current
   integration and retained extension boundaries; earlier reviews keep their paths.
 - [.downstream/upstream-risk.json](.downstream/upstream-risk.json) owns the exact
   Git comparison inputs and complete file lists; historical reviews keep their

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/Wei-Shaw/sub2api/internal/domain"
 	"github.com/stretchr/testify/require"
 )
 
@@ -16,8 +17,10 @@ func TestGPT6NamedPriceCardsAndIsolatedFallbacks(t *testing.T) {
 	data, err := parser.parsePricingData(body)
 	require.NoError(t, err)
 	bundled := &PricingService{pricingData: data}
+	openAI, ok := domain.LookupPlatform(PlatformOpenAI)
+	require.True(t, ok)
 	for _, model := range []string{"gpt-6-sol", "gpt-6-luna"} {
-		require.Contains(t, bundled.ListModelNamesByProvider("openai"), model)
+		require.Contains(t, bundled.ListModelNamesForPlatform(openAI), model)
 	}
 	misleading := &LiteLLMModelPricing{InputCostPerToken: 100, OutputCostPerToken: 200}
 	for _, tc := range []struct {

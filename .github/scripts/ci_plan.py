@@ -58,7 +58,7 @@ SOURCE_TEST_FILES.update(REVIEWED_SOURCE_TEST_FILES)
 DOCUMENT_ASSETS = {
     "assets/partners/logos/aigocode-dark.png", "assets/partners/logos/aigocode.png",
     "assets/partners/logos/apimart.jpg", "assets/partners/logos/marucode.jpg",
-    "assets/partners/logos/massivetokens.jpg",
+    "assets/partners/logos/massivetokens.jpg", "assets/partners/logos/NiuProxy.jpg",
     "assets/partners/logos/DataEyesAI.png", "assets/partners/logos/lanox.jpg",
 }
 

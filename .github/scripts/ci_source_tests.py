@@ -547,3 +547,33 @@ OPENAI = INTERNAL + "pkg/openai/"
 SOURCE_TEST_FILES[OPENAI + "codex_gpt61_sol.json"] = [OPENAI + "constants_test.go"]
 for model in ("gpt5_1", "gpt5_2", "gpt5_5", "gpt5_6", "gpt6_astra", "gpt6_luna", "gpt6_sol"):
     SOURCE_TEST_FILES[f"{OPENAI}instructions_{model}.txt"] = [OPENAI + "instructions_test.go"]
+
+# Official v0.2.27 inputs use their behavior-specific regression tests.
+group(INTERNAL, "domain/codex_models_manifest_config service/group_codex_models_manifest",
+      "handler/dto/group_mapper_codex_manifest service/admin_service_group")
+group(INTERNAL, "handler/admin/content_moderation_handler",
+      "handler/admin/content_moderation_accounts_handler handler/admin/content_moderation_engine")
+group(INTERNAL, "handler/admin/setting_handler_runtime", "handler/admin/setting_handler_websearch_emulation")
+group(INTERNAL, "handler/batch_image_handler", "handler/image_task_handler")
+group(INTERNAL, "handler/content_moderation_account_gate handler/content_moderation_helper",
+      "handler/content_moderation_account_gate")
+group(INTERNAL, "handler/gateway_web_search", "handler/content_moderation_account_gate")
+group(INTERNAL, "handler/openai_live", "handler/openai_live")
+group(INTERNAL, "handler/security_audit_errors handler/security_audit_helper",
+      "handler/security_audit_errors handler/security_audit_helper")
+group(INTERNAL, "pkg/typesafe/client", "pkg/typesafe/client")
+group(INTERNAL, "pkg/websearch/tavily", "pkg/websearch/tavily")
+group(INTERNAL, "repository/content_moderation_accounts", "repository/content_moderation_accounts_unit")
+group(INTERNAL, "securityaudit/coordinator_legacy securityaudit/prompt_types", "securityaudit/coordinator")
+group(SERVICE, "batch_image_public", "batch_image_public")
+group(SERVICE, "content_moderation_accounts", "content_moderation_accounts")
+group(SERVICE, "content_moderation_engines content_moderation_typesafe", "content_moderation_engines")
+group(SERVICE, "content_moderation_fastpath", "content_moderation_runtime_cache content_moderation_queue_lazy")
+group(SERVICE, "openai_codex_models_etag", "openai_codex_models_etag openai_codex_models_etag_ws")
+group(SERVICE, "openai_codex_models_pinned", "openai_codex_models_pinned")
+group(SERVICE, "openai_gateway_chat_session_id", "openai_gateway_chat_session_id")
+group(SERVICE, "openai_quota_manual_reset", "openai_quota_manual_reset")
+group(SERVICE, "openai_upstream_connection_reset", "openai_upstream_connection_reset_retry")
+group(SERVICE, "openai_ws_http_bridge_history", "openai_ws_http_bridge_history")
+group(SERVICE, "openai_ws_string_input", "openai_ws_string_input")
+group(SERVICE, "retry_after", "retry_after")
