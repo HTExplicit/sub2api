@@ -37,7 +37,8 @@ class UpstreamAutomationContractTest(unittest.TestCase):
         self.assertIn("/tmp/upstream-conflict.md", self.sync)
 
     def test_risk_gate_executes_only_trusted_code(self):
-        self.assertIn("pull_request_target:", self.gate)
+        self.assertIn("  pull_request:\n    branches: [main]", self.gate)
+        self.assertIn("  contents: read\n  pull-requests: read", self.gate)
         self.assertIn("path: trusted", self.gate)
         self.assertIn("path: candidate", self.gate)
         self.assertIn("python3 trusted/.github/scripts/upstream_risk.py", self.gate)
