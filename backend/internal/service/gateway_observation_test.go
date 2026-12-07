@@ -141,10 +141,11 @@ func TestAccountObservationSuccessSuppressesBackgroundQuotaAndProxyHealth(t *tes
 	}
 	proxyID := int64(71)
 	setup.account.ProxyID = &proxyID
+	circuitKey := openAIProxyStreamCircuitKey{accountID: setup.account.ID, proxyID: proxyID}
 	setup.svc.openaiProxyStreamCircuit = newOpenAIProxyStreamCircuit(openAIProxyStreamCircuitSettings{
 		failureThreshold: 1, failureWindow: time.Minute, quarantineTTL: time.Hour, maxEntries: 2,
 	})
-	setup.svc.openaiProxyStreamCircuit.recordFailure(proxyID, time.Now())
+	setup.svc.openaiProxyStreamCircuit.recordFailure(circuitKey, time.Now())
 	ctx := WithAccountObservation(context.Background())
 	setup.c.Request = setup.c.Request.WithContext(ctx)
 	result, err := setup.svc.Forward(ctx, setup.c, setup.account, astraRequestBody("gpt-6-astra", true, "", "high"))
@@ -153,7 +154,7 @@ func TestAccountObservationSuccessSuppressesBackgroundQuotaAndProxyHealth(t *tes
 	require.Contains(t, setup.rec.Body.String(), "synthetic html")
 	requireNoAccountObservationWrites(t, repo)
 	require.Nil(t, setup.svc.codexSnapshotThrottle, "suppression happens before throttle state and goroutine creation")
-	require.True(t, setup.svc.openaiProxyStreamCircuit.isBlocked(proxyID, time.Now()), "a diagnostic success cannot recover the business proxy")
+	require.True(t, setup.svc.openaiProxyStreamCircuit.isBlocked(circuitKey, time.Now()), "a diagnostic success cannot recover the business proxy")
 
 	// Normal success remains an explicit positive control for the detached write.
 	snapshot := ParseCodexRateLimitHeaders(setup.upstream.resp.Header)
@@ -166,7 +167,7 @@ func TestAccountObservationSuccessSuppressesBackgroundQuotaAndProxyHealth(t *tes
 	}
 	require.EqualValues(t, 1, repo.extraCalls.Load())
 	setup.svc.clearOpenAIProxyStreamDisconnect(setup.account)
-	require.False(t, setup.svc.openaiProxyStreamCircuit.isBlocked(proxyID, time.Now()))
+	require.False(t, setup.svc.openaiProxyStreamCircuit.isBlocked(circuitKey, time.Now()))
 }
 
 func TestAccountObservationTokenRefreshPersistsCredentialsAcrossProviders(t *testing.T) {

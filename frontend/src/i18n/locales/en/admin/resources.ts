@@ -80,7 +80,7 @@ export default {
       copyFormatUserPassHost: "username:password{'@'}host:port",
       copyFormatHostPort: 'host:port',
       urlCopied: 'Proxy URL copied',
-      searchProxies: 'Search proxies...',
+      searchProxies: 'Search proxy name or IP...',
       selectorAccountCount: '{count} account | {count} accounts',
       selectorAccountCountTitle: 'Accounts currently using this proxy',
       allProtocols: 'All Protocols',

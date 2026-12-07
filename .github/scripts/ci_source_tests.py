@@ -139,7 +139,7 @@ group(INTERNAL, "repository/gateway_cache", "repository/gateway_cache_cyber")
 group(INTERNAL, "repository/http_upstream", "repository/http_upstream_drain")
 group(INTERNAL, "repository/mcp_oauth", "repository/mcp_oauth repository/mcp_oauth_integration")
 group(INTERNAL, "repository/scheduler_cache", "repository/scheduler_cache_unit")
-group(INTERNAL, "repository/user_repo", "repository/mcp_oauth_integration")
+group(INTERNAL, "repository/user_repo", "repository/mcp_oauth_integration repository/user_repo_last_used_unit")
 group(INTERNAL, "repository/user_repo_email_blacklist", "repository/user_repo_email_blacklist_integration")
 group(INTERNAL, "server/http", "server/request_body_read_timeout")
 group(INTERNAL, "server/middleware/admin_auth", "server/middleware/custom_admin_keys")
@@ -577,3 +577,65 @@ group(SERVICE, "openai_upstream_connection_reset", "openai_upstream_connection_r
 group(SERVICE, "openai_ws_http_bridge_history", "openai_ws_http_bridge_history")
 group(SERVICE, "openai_ws_string_input", "openai_ws_string_input")
 group(SERVICE, "retry_after", "retry_after")
+
+# Official v0.2.28 migration and feature coverage.
+COMPILE_ONLY_FILES.update({
+    "backend/ent/channelmonitor/channelmonitor.go",
+    "backend/ent/channelmonitorrequesttemplate/channelmonitorrequesttemplate.go",
+    "backend/ent/schema/channel_monitor.go",
+    "backend/ent/schema/channel_monitor_request_template.go",
+})
+SOURCE_TEST_FILES.update({
+    "backend/migrations/243_ollama_cloud_channel_monitor_provider.sql": [
+        "backend/migrations/ollama_cloud_platform_migration_test.go",
+    ],
+    "frontend/src/constants/platformCatalog.builtin.json": [SERVICE + "platform_catalog_test.go"],
+})
+group(INTERNAL, "domain/platforms", "domain/platforms service/platform_catalog")
+group(INTERNAL, "handler/admin/channel_monitor_handler handler/admin/channel_monitor_template_handler",
+      "handler/admin/channel_monitor_duplicate service/channel_monitor_ollama_cloud")
+group(INTERNAL, "handler/composite_pool_attempt_policy", "handler/composite_pool_attempt_policy")
+group(INTERNAL, "handler/endpoint", "handler/endpoint handler/endpoint_upstream_record")
+group(INTERNAL, "handler/failover_loop", "handler/failover_loop")
+group(INTERNAL, "handler/gateway_inflight_reservation", "handler/gateway_inflight_reservation")
+group(INTERNAL, "model/error_passthrough_rule", "model/error_passthrough_rule")
+group(INTERNAL, "pkg/antigravity/response_transformer", "pkg/antigravity/response_transformer")
+group(INTERNAL, "pkg/ctxkey/ctxkey", "server/routes/gateway_composite_cross_platform_dispatch")
+group(INTERNAL, "repository/account_repo_ollama_cloud_usage", "repository/account_repo_ollama_cloud_usage")
+group(INTERNAL, "repository/http_upstream_gzip_request", "repository/http_upstream_gzip_request")
+group(INTERNAL, "repository/proxy_repo", "repository/proxy_repo_search")
+group(INTERNAL, "securityaudit/prompt_inline_data", "securityaudit/prompt_inline_data")
+group(SERVICE, "account_ollama_cloud_pricing_gate", "account_ollama_cloud_pricing_gate")
+group(SERVICE, "anthropic_apikey_auth", "anthropic_apikey_auth_ollama")
+group(SERVICE, "antigravity_oauth_service", "antigravity_oauth_service")
+group(SERVICE, "billing_inflight_reservation", "billing_inflight_reservation")
+group(SERVICE, "channel_monitor_checker channel_monitor_const channel_monitor_template_types channel_monitor_validate",
+      "channel_monitor_ollama_cloud")
+group(SERVICE, "chat_completions_cache_control", "chat_completions_cache_control")
+group(SERVICE, "composite_account_claims", "composite_account_claims")
+group(SERVICE, "composite_generic_pool", "composite_generic_pool_scheduling")
+group(SERVICE, "composite_model_route composite_route_resolver", "composite_route_resolver")
+group(SERVICE, "composite_pool_policy", "composite_pool_attempt_policy")
+group(SERVICE, "gateway_request_pricing", "gateway_request_pricing")
+group(SERVICE, "gemini_grounding gemini_responses_compat_service gemini_responses_state", "gemini_5md_fixes")
+group(SERVICE, "model_availability_diagnosis_cache", "model_availability_diagnosis_cache")
+group(SERVICE, "ollama_cloud_messages_max_tokens", "ollama_cloud_messages_max_tokens")
+group(SERVICE, "ollama_cloud_models", "ollama_cloud_models")
+group(SERVICE, "ollama_cloud_usage", "ollama_cloud_usage")
+group(SERVICE, "openai_account_scheduler_unit", "openai_account_scheduler")
+group(SERVICE, "openai_canonical_seed_json", "openai_canonical_seed_json")
+group(SERVICE, "openai_codex_models_fallback", "openai_codex_models_fallback")
+group(SERVICE, "openai_codex_request_compression", "openai_codex_request_compression")
+group(SERVICE, "openai_gateway_ollama_cloud_max_tokens", "openai_gateway_ollama_cloud_max_tokens")
+group(SERVICE, "openai_gateway_ollama_cloud_pricing_preflight",
+      "openai_gateway_ollama_cloud_pricing_preflight gateway_ollama_cloud_pricing_preflight")
+group(SERVICE, "openai_responses_item_id", "openai_responses_item_id")
+group(SERVICE, "openai_responses_rejected_field_retry", "openai_responses_rejected_field_retry")
+group(SERVICE, "openai_silent_refusal", "openai_gateway_chat_completions_raw openai_gateway_service")
+group(SERVICE, "openai_tool_continuation", "openai_tool_continuation")
+group(SERVICE, "openai_upstream_client_error", "openai_upstream_client_error")
+group(SERVICE, "openai_ws_message_limit", "openai_ws_message_limit")
+group(SERVICE, "payment_fulfillment", "payment_fulfillment_order_not_found")
+group(SERVICE, "payment_order_lifecycle payment_service", "payment_order_lifecycle")
+group(SERVICE, "platform_catalog", "platform_catalog")
+group(SERVICE, "provider_profile", "provider_profile")
