@@ -25,6 +25,7 @@ import (
 	"github.com/Wei-Shaw/sub2api/internal/service"
 
 	entsql "entgo.io/ent/dialect/sql"
+	"github.com/lib/pq"
 )
 
 type userRepository struct {
@@ -809,7 +810,7 @@ func (r *userRepository) GetLatestUsedAtByUserIDs(ctx context.Context, userIDs [
 		) AS latest
 	`
 
-	rows, err := r.sql.QueryContext(ctx, query, userIDs)
+	rows, err := r.sql.QueryContext(ctx, query, pq.Array(userIDs))
 	if err != nil {
 		return nil, err
 	}
