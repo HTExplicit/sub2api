@@ -639,3 +639,20 @@ group(SERVICE, "payment_fulfillment", "payment_fulfillment_order_not_found")
 group(SERVICE, "payment_order_lifecycle payment_service", "payment_order_lifecycle")
 group(SERVICE, "platform_catalog", "platform_catalog")
 group(SERVICE, "provider_profile", "provider_profile")
+
+# Official v0.2.29 and v0.2.30. Vite consumes the HTML entry and public manifest.
+COMPILE_ONLY_FILES.update({"frontend/index.html", "frontend/public/manifest.webmanifest"})
+SOURCE_TEST_FILES[OPENAI + "codex_gpt63_astra.json"] = [
+    OPENAI + "instructions_test.go", SERVICE + "openai_gpt63_test.go",
+]
+group(INTERNAL, "handler/gateway_nonstream_drain",
+      "handler/gateway_nonstream_drain handler/gateway_nonstream_drain_messages")
+group(INTERNAL, "handler/openai_video_files", "server/routes/gateway_video_read")
+for source in ("errors", "files", "remote", "turn"):
+    group(INTERNAL + "pkg/openaivideo/", source, source)
+for source in ("codex_video_read_bridge", "nonstream_client_disconnect", "openai_compact_fallback",
+               "service_tier_billing", "upstream_response_model"):
+    group(SERVICE, source, source)
+group(SERVICE, "cline", "upstream_models")
+group(SERVICE, "openai_quota_auto_reset_config", "openai_quota_auto_reset")
+group(SERVICE, "ratelimit_cn_zhipu_quota_reset", "ratelimit_cn_quota_reset_429")

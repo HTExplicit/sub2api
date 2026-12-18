@@ -160,6 +160,16 @@ class ChangeSelectionTests(unittest.TestCase):
         self.assertIn("backend_compile", plan["groups"])
         self.assertIn("candidate_image", plan["groups"])
 
+    def test_video_routes_and_web_entry_have_finite_ownership(self):
+        with patch.object(ci_plan, "direct_importers", return_value=[]):
+            plan = ci_plan.classify_paths(["backend/internal/handler/openai_video_files.go"])
+        self.assertTrue(plan["passed"], plan["failures"])
+        self.assertEqual(["./internal/server/routes"], plan["backend_tests"][0]["packages"])
+        self.assertIn("TestGatewayVideoReadCompositePoolNarrowsToOpenAIOAuth", plan["backend_tests"][0]["pattern"])
+        for path in ("frontend/index.html", "frontend/public/manifest.webmanifest"):
+            self.assertEqual(["candidate_image"], ci_plan.classify_paths([path])["groups"])
+        self.assertFalse(ci_plan.classify_paths(["frontend/public/unknown.webmanifest"])["passed"])
+
     def test_vite_config_uses_typecheck_and_build_without_feature_suites(self):
         plan = ci_plan.classify_paths(["frontend/vite.config.ts"])
         self.assertTrue(plan["passed"], plan["failures"])
