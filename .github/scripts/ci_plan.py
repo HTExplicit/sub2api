@@ -60,6 +60,7 @@ DOCUMENT_ASSETS = {
     "assets/partners/logos/apimart.jpg", "assets/partners/logos/marucode.jpg",
     "assets/partners/logos/massivetokens.jpg", "assets/partners/logos/NiuProxy.jpg",
     "assets/partners/logos/DataEyesAI.png", "assets/partners/logos/lanox.jpg",
+    "assets/partners/logos/cctk.jpg", "assets/partners/logos/modelflare.png",
 }
 
 DEPLOY_RULES = {
