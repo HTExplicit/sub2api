@@ -700,6 +700,7 @@
       @close="detailsAccount = null"
       @edit="handleEdit"
       @updated="handleTaxonomyAccountUpdated"
+      @account-error="handleAccountError"
       @show-temp-unsched="handleShowTempUnsched"
     />
     <AccountTaxonomyManager
@@ -2889,6 +2890,14 @@ const handleAccountUpdated = (updatedAccount: Account) => {
 const handleTaxonomyAccountUpdated = async (updatedAccount: Account) => {
   handleAccountUpdated(updatedAccount)
   await Promise.all([loadFacets(), loadTaxonomy()])
+}
+
+const handleAccountError = ({ id, message }: { id: number; message: string }) => {
+  const detail = detailsAccount.value
+  const failure = { status: 'error' as const, schedulable: false, error_message: message }
+  const account = accounts.value.find(item => item.id === id)
+  if (account) handleAccountUpdated({ ...account, ...failure })
+  if (detail?.id === id) detailsAccount.value = { ...detail, ...failure }
 }
 
 const syncUpstreamGroup = async (account: AccountListItem) => {

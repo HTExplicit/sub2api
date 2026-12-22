@@ -61,6 +61,7 @@ DOCUMENT_ASSETS = {
     "assets/partners/logos/massivetokens.jpg", "assets/partners/logos/NiuProxy.jpg",
     "assets/partners/logos/DataEyesAI.png", "assets/partners/logos/lanox.jpg",
     "assets/partners/logos/cctk.jpg", "assets/partners/logos/modelflare.png",
+    "assets/partners/logos/flewip.jpg",
 }
 
 DEPLOY_RULES = {
@@ -71,6 +72,7 @@ DEPLOY_RULES = {
     "deploy/docker-compose.standalone.yml": ["deploy/tests/docker-compose-simple-mode-env-test.sh"],
     "deploy/Caddyfile": ["deploy/test-caddyfile-cache.sh"],
     "deploy/install.sh": ["deploy/tests/install-github-token-test.sh"],
+    "deploy/sub2api.service": ["deploy/tests/sub2api-service-reload-test.sh"],
     "deploy/.env.example": ["deploy/tests/docker-compose-gateway-env-test.sh"],
     "deploy/docker-compose.dev.yml": ["deploy/tests/docker-compose-gateway-env-test.sh"],
     "deploy/docker-compose.local.yml": ["deploy/tests/docker-compose-gateway-env-test.sh"],
@@ -161,6 +163,10 @@ def _go_test(path: Path, relative: str) -> dict | None:
         return None
     build = re.search(r"(?m)^//go:build\s+(.+)$", content)
     expression = build.group(1) if build else ""
+    # This reviewed Unix test runs on the Linux focused-test worker.
+    if (relative == "backend/internal/server/graceful/graceful_unix_test.go"
+            and expression == "(linux || darwin || freebsd || netbsd || openbsd) && unit"):
+        expression = "unit"
     tags = [name for name in ("unit", "integration", "e2e", "embed", "mcp_go_client_oauth")
             if re.search(rf"(?<![\w!]){name}\b", expression)]
     # The focused test owner runs on Linux; Go supplies that platform tag.

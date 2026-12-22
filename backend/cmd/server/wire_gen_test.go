@@ -25,7 +25,10 @@ func TestProvideServiceBuildInfo(t *testing.T) {
 
 func TestProvideCleanup_WithMinimalDependencies_NoPanic(t *testing.T) {
 	cleanup := minimalDependencyCleanup(nil)
-	require.NotPanics(t, cleanup)
+	require.NotPanics(t, func() {
+		cleanup()
+		cleanup()
+	})
 }
 
 func minimalDependencyCleanup(autoReset *service.OpenAIQuotaAutoResetService) func() {

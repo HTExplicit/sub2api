@@ -85,6 +85,7 @@
                 :today-stats-loading="todayStatsLoading"
                 :manual-refresh-token="manualRefreshToken"
                 @account-updated="emit('updated', $event)"
+                @account-error="emit('account-error', $event)"
               />
             </div>
           </section>
@@ -172,6 +173,7 @@ const emit = defineEmits<{
   close: []
   edit: [account: Account]
   updated: [account: Account]
+  'account-error': [failure: { id: number; message: string }]
   showTempUnsched: [account: Account]
 }>()
 

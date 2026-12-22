@@ -656,3 +656,40 @@ for source in ("codex_video_read_bridge", "nonstream_client_disconnect", "openai
 group(SERVICE, "cline", "upstream_models")
 group(SERVICE, "openai_quota_auto_reset_config", "openai_quota_auto_reset")
 group(SERVICE, "ratelimit_cn_zhipu_quota_reset", "ratelimit_cn_quota_reset_429")
+
+# Official v0.2.31. Restrict ownership to these sources and their direct tests.
+for source in """
+handler/admin/system_handler handler/gateway_claude_safeguard handler/gemini_interactions_handler
+pkg/anthropicfp/dateline pkg/antigravity/client pkg/sysutil/binary_verify pkg/sysutil/executable
+pkg/sysutil/restart pkg/timezone/timezone pkg/typesafe/systemone pkg/websearch/searchapi
+repository/image_task_store server/drain/drain server/routes/common web/static_cache
+service/account_systemone service/channel_model_listing service/codex_video_read_apikey_relay
+service/gemini_image_generation_gate service/gemini_image_output_accounting service/gemini_interactions_service
+service/image_billing_size service/image_task service/openai_endpoint_url
+service/openai_gateway_cc_tool_call_identity service/openai_token_provider service/update_service
+""".split():
+    group(INTERNAL, source, source)
+group(INTERNAL, "handler/sticky_session_guard", "handler/gateway_sticky_rollback")
+group(INTERNAL, "handler/subscription_handler service/subscription_service", "handler/subscription_progress")
+group(INTERNAL, "pkg/sysutil/boot_id", "server/routes/common")
+group(INTERNAL, "pkg/sysutil/restart_other pkg/sysutil/restart_unix", "pkg/sysutil/restart")
+group(INTERNAL, "server/drain/export_test", "server/drain/drain")
+group(INTERNAL + "server/graceful/", "graceful_other listener_unix protocol supervisor_unix worker_unix",
+      "graceful_unix")
+group(INTERNAL, "setup/handler", "setup/setup")
+group(SERVICE, "channel_monitor_runner", "channel_monitor_runner_lock")
+group(SERVICE, "claude_safeguard", "claude_safeguard_audit")
+group(SERVICE, "content_moderation_openai_safety content_moderation_redact", "content_moderation")
+group(SERVICE, "gateway_messages_cache json_span_edit", "gateway_request_span_edit")
+group(SERVICE, "gemini_oauth_service oauth_retry_wait", "oauth_retry_cancel")
+group(SERVICE, "identity_service", "identity_service_user_agent_validation identity_service_version_floor")
+group(SERVICE, "image_billing_multiplier", "gateway_image_token_rate")
+group(SERVICE, "media_price_config", "billing_service_image")
+group(SERVICE, "openai_sse_json_documents", "openai_sse_empty_data")
+group(SERVICE, "openai_ws_large_request_benchmark_test", "openai_ws_large_request_fastpath")
+group(SERVICE, "ops_user_error", "ops_user_error_cyber")
+group(SERVICE, "scheduled_test_runner_service", "scheduled_test_runner_lock")
+group(SERVICE, "systemone_platform", "account_systemone gateway_systemone")
+SOURCE_TEST_FILES["backend/migrations/253_group_image_price_8k.sql"] = [
+    "backend/migrations/group_image_price_8k_test.go",
+]
