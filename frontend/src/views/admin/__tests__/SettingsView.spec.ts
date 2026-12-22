@@ -579,7 +579,6 @@ function mountView() {
         AppLayout: AppLayoutStub,
         RouterLink: RouterLinkStub,
         AdminAccessKeysSettings: true,
-        ObservabilitySettingsPanel: true,
         Select: SelectStub,
         Toggle: ToggleStub,
         Icon: true,
@@ -934,8 +933,11 @@ describe("admin SettingsView payment visible method controls", () => {
     await wrapper.get("form").trigger("submit.prevent");
     await flushPromises();
     expect(updateSettings).toHaveBeenCalledTimes(1);
-    const prompt = wrapper.getComponent(TotpStepUpDialog).props("controller");
-    expect(prompt.visible.value).toBe(true);
+    const prompts = wrapper.findAllComponents(TotpStepUpDialog)
+      .map((dialog) => dialog.props("controller"))
+      .filter((controller) => controller.visible.value);
+    expect(prompts).toHaveLength(1);
+    const [prompt] = prompts;
     prompt.onVerified();
     await flushPromises();
 
