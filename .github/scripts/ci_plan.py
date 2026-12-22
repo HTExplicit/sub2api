@@ -154,6 +154,16 @@ def changed_paths(base: str, head: str, repo: Path = ROOT) -> list[str]:
     return parse_name_status(result.stdout)
 
 
+def go_test_build_expression(relative: str, content: str) -> str:
+    build = re.search(r"(?m)^//go:build\s+(.+)$", content)
+    expression = build.group(1).strip() if build else ""
+    # This reviewed Unix test runs on the Linux focused-test worker.
+    if (relative == "backend/internal/server/graceful/graceful_unix_test.go"
+            and expression == "(linux || darwin || freebsd || netbsd || openbsd) && unit"):
+        return "unit"
+    return expression
+
+
 def _go_test(path: Path, relative: str) -> dict | None:
     if not path.is_file() or path.is_symlink():
         return None
@@ -161,12 +171,7 @@ def _go_test(path: Path, relative: str) -> dict | None:
     names = re.findall(r"(?m)^func\s+(Test[A-Za-z0-9_]+)\s*\(\s*\w+\s+\*testing\.T\s*\)", content)
     if not names:
         return None
-    build = re.search(r"(?m)^//go:build\s+(.+)$", content)
-    expression = build.group(1) if build else ""
-    # This reviewed Unix test runs on the Linux focused-test worker.
-    if (relative == "backend/internal/server/graceful/graceful_unix_test.go"
-            and expression == "(linux || darwin || freebsd || netbsd || openbsd) && unit"):
-        expression = "unit"
+    expression = go_test_build_expression(relative, content)
     tags = [name for name in ("unit", "integration", "e2e", "embed", "mcp_go_client_oauth")
             if re.search(rf"(?<![\w!]){name}\b", expression)]
     # The focused test owner runs on Linux; Go supplies that platform tag.
