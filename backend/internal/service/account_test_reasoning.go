@@ -129,7 +129,7 @@ func accountTestSupportsReasoningWire(account *Account, model string) bool {
 		// Responses forwarding removes the effort for every other model.
 		return grokSupportsReasoningEffort(accountTestGrokUpstreamModel(model))
 	case account.Platform == PlatformAnthropic:
-		return !account.IsBedrock() || claude.IsSonnet55(model)
+		return !account.IsBedrock() || bedrockKeepsOutputConfigEffort(model)
 	default:
 		return false
 	}

@@ -100,6 +100,10 @@ func TestAccountTestReasoningClaudeReadsTestedUpstreamModel(t *testing.T) {
 	bedrock := &Account{Platform: PlatformAnthropic, Type: AccountTypeBedrock, Credentials: map[string]any{"aws_region": "us-east-1"}}
 	levels, _ = AccountTestReasoningOptions(bedrock, "claude-opus-4-7")
 	require.Empty(t, levels, "Bedrock request preparation removes output_config for this model")
+	for _, model := range []string{"claude-opus-5-6", "claude-sonnet-5-6"} {
+		levels, _ = AccountTestReasoningOptions(bedrock, model)
+		require.Equal(t, allLevels, levels, model)
+	}
 	levels, defaultLevel = AccountTestReasoningOptions(bedrock, "claude-sonnet-5-5")
 	require.Equal(t, allLevels, levels)
 	require.Equal(t, "high", defaultLevel)

@@ -693,3 +693,8 @@ group(SERVICE, "systemone_platform", "account_systemone gateway_systemone")
 SOURCE_TEST_FILES["backend/migrations/253_group_image_price_8k.sql"] = [
     "backend/migrations/group_image_price_8k_test.go",
 ]
+
+# The usage handler exercises lower-bound pagination through the response envelope.
+group(INTERNAL, "handler/admin/usage_handler pkg/pagination/pagination pkg/response/response",
+      "handler/admin/usage_handler_request_type")
+group(SERVICE, "error_passthrough_service", "error_passthrough_service")
