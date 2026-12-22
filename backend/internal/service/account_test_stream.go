@@ -67,6 +67,8 @@ type connectionStreamState struct {
 	stopReason    string
 	lastEvent     string
 	upstreamModel string
+	doneText      strings.Builder
+	itemText      strings.Builder
 	emit          func(TestEvent)
 }
 
@@ -218,6 +220,9 @@ func (p *connectionStreamState) consume(data map[string]any) (bool, error) {
 				continue
 			}
 			for _, key := range []string{"delta", "message"} {
+				if key == "message" && p.visible {
+					continue
+				}
 				message, _ := choice[key].(map[string]any)
 				p.text(message["content"])
 				p.text(message["refusal"])
@@ -243,6 +248,14 @@ func (p *connectionStreamState) consume(data map[string]any) (bool, error) {
 		switch event {
 		case "response.output_text.delta", "response.refusal.delta":
 			p.text(data["delta"])
+		case "response.output_text.done":
+			if text, ok := data["text"].(string); ok && !p.visible {
+				_, _ = p.doneText.WriteString(text)
+			}
+		case "response.output_item.done":
+			if !p.visible && p.doneText.Len() == 0 {
+				_, _ = p.itemText.WriteString(extractOpenAIResponsesCompletedText(map[string]any{"output": []any{data["item"]}}))
+			}
 		case "response.completed", "response.done", "response.incomplete":
 			response, _ := data["response"].(map[string]any)
 			status, _ := response["status"].(string)
@@ -252,17 +265,22 @@ func (p *connectionStreamState) consume(data map[string]any) (bool, error) {
 			if status == "failed" || status == "cancelled" || status == "canceled" {
 				return false, accountTestTerminal("%s with status=%s", event, status)
 			}
+			// A compatible provider may send its only text in the final payload.
+			// Prefer a single representation over copies of already streamed text.
+			if !p.visible {
+				p.text(response["output_text"])
+			}
 			var outputTypes []string
 			output, _ := response["output"].([]any)
+			readOutput := !p.visible
 			for _, raw := range output {
 				item, _ := raw.(map[string]any)
 				if kind, _ := item["type"].(string); kind != "" {
 					outputTypes = append(outputTypes, kind)
 				}
-				if p.visible {
+				if !readOutput {
 					continue
 				}
-				// Providers may send their only text in the final response object.
 				parts, _ := item["content"].([]any)
 				for _, rawPart := range parts {
 					part, _ := rawPart.(map[string]any)
@@ -289,6 +307,12 @@ func (p *connectionStreamState) consume(data map[string]any) (bool, error) {
 					status = "none"
 				}
 				return false, accountTestTerminal("%s with status=%s", event, status)
+			}
+			if !p.visible {
+				p.text(p.doneText.String())
+			}
+			if !p.visible {
+				p.text(p.itemText.String())
 			}
 			if len(outputTypes) == 0 {
 				return p.complete("")
