@@ -194,8 +194,8 @@ def resolve_go_checks(plan: dict) -> None:
                     inventory = []
                     for path in directory.glob("*_test.go"):
                         content = path.read_text(encoding="utf-8")
-                        build = re.search(r"(?m)^//go:build\s+(.+)$", content)
-                        inventory.append((build.group(1).strip() if build else "",
+                        expression = ci_plan.go_test_build_expression(path.relative_to(ROOT).as_posix(), content)
+                        inventory.append((expression,
                                           re.findall(r"(?m)^func\s+(Test[A-Za-z0-9_]+)\s*\(", content)))
                     package_tests[package] = inventory
                 for expression, file_names in package_tests[package]:

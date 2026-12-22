@@ -151,6 +151,13 @@ class ChangeSelectionTests(unittest.TestCase):
         self.assertFalse(plan["backend_tests"])
         self.assertFalse(ci_plan.classify_paths(["assets/partners/logos/new-unreviewed.png"])["passed"])
 
+    def test_linux_worker_selects_unix_supervisor_unit_tests(self):
+        with patch.object(ci_plan, "direct_importers", return_value=[]):
+            plan = ci_plan.classify_paths(["backend/internal/server/graceful/supervisor_unix.go"])
+        self.assertTrue(plan["passed"], plan["failures"])
+        self.assertEqual(["unit"], plan["backend_tests"][0]["tags"])
+        self.assertIn("TestGracefulSupervisor_BlueGreenHotUpgrade", plan["backend_tests"][0]["pattern"])
+
     def test_reviewed_wiring_is_compile_only(self):
         with patch.object(ci_plan, "direct_importers", return_value=[]):
             plan = ci_plan.classify_paths(["backend/internal/service/wire.go"])

@@ -2896,9 +2896,24 @@ func (h *AccountHandler) accountTestCatalog(ctx context.Context, account *servic
 		return models, nil
 	}
 
-	// TypeSafe accounts serve only the native System One model.
+	// TypeSafe accounts serve the native System One protocol. An explicit
+	// model_mapping exposes its public keys; an empty mapping exposes the
+	// configured extra.allowed_models list (public == outbound there), and
+	// without a valid list keeps the backward-compatible jev-latest default.
 	if account.IsTypeSafe() {
-		return []claude.Model{{ID: typesafe.JevLatestModel, Type: "model", DisplayName: typesafe.JevLatestModel}}, nil
+		ids := sortedModelMappingKeys(account.GetModelMapping())
+		if len(ids) == 0 {
+			ids = account.GetConfiguredAllowedModels()
+			sort.Strings(ids)
+		}
+		if len(ids) == 0 {
+			ids = []string{typesafe.JevLatestModel}
+		}
+		models := make([]claude.Model, 0, len(ids))
+		for _, id := range ids {
+			models = append(models, claude.Model{ID: id, Type: "model", DisplayName: id})
+		}
+		return models, nil
 	}
 
 	if account.IsOllamaCloud() && len(account.GetModelMapping()) == 0 {

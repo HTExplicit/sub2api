@@ -107,6 +107,13 @@ class SelectedExecutionTests(unittest.TestCase):
         self.assertIn("TestUpstreamDialerIgnoresUserTimeoutFailure", checks[0]["pattern"])
         self.assertEqual([], checks[0]["tags"])
 
+    def test_supervisor_tests_resolve_on_linux_with_unit_tag(self):
+        plan = ci_run.ci_plan.classify_paths(["backend/internal/server/graceful/graceful_unix_test.go"])
+        ci_run.resolve_go_checks(plan)
+        check, = plan["go_checks"]["backend_focused"]
+        self.assertEqual(["unit"], check["tags"])
+        self.assertIn("TestGracefulSupervisor_BlueGreenHotUpgrade", check["pattern"])
+
     def test_exact_files_in_one_build_configuration_share_one_go_invocation(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
