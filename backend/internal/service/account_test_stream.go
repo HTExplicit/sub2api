@@ -250,11 +250,11 @@ func (p *connectionStreamState) consume(data map[string]any) (bool, error) {
 			p.text(data["delta"])
 		case "response.output_text.done":
 			if text, ok := data["text"].(string); ok && !p.visible {
-				p.doneText.WriteString(text)
+				_, _ = p.doneText.WriteString(text)
 			}
 		case "response.output_item.done":
 			if !p.visible && p.doneText.Len() == 0 {
-				p.itemText.WriteString(extractOpenAIResponsesCompletedText(map[string]any{"output": []any{data["item"]}}))
+				_, _ = p.itemText.WriteString(extractOpenAIResponsesCompletedText(map[string]any{"output": []any{data["item"]}}))
 			}
 		case "response.completed", "response.done", "response.incomplete":
 			response, _ := data["response"].(map[string]any)
