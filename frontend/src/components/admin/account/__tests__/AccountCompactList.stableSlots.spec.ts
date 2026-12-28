@@ -258,6 +258,10 @@ describe('compact stable slot windows', () => {
     const changed = accounts.map(account => account.id === currentId
       ? { ...account, updated_at: '2026-11-14T00:01:00Z' } : account)
     await wrapper.setProps({ accounts: changed })
+    expect(requestBatchedUsage.mock.calls.some(([account]) => account.id === currentId)).toBe(true)
+    expect(requestBatchedUsage.mock.calls.some(([, options]) => options?.force)).toBe(false)
+    requestBatchedUsage.mockClear()
+    await wrapper.setProps({ manualRefreshToken: 1 })
     expect(requestBatchedUsage.mock.calls.some(([account, options]) => account.id === currentId && options?.force)).toBe(true)
     await wrapper.setProps({
       accounts: changed.map(account => account.id === currentId ? { ...account, type: 'apikey' as const } : account),

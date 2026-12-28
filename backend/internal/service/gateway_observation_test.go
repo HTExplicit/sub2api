@@ -328,7 +328,7 @@ func TestAccountObservationTimeoutRecoveryAndAntigravityRetryBoundaries(t *testi
 	require.Equal(t, &SuccessfulTestRecoveryResult{}, result)
 	require.NoError(t, rateLimit.ClearRateLimit(ctx, account.ID))
 	require.NoError(t, rateLimit.ClearTempUnschedulable(ctx, account.ID))
-	tempUnscheduleAccountForTransportError(ctx, repo, account, "synthetic transport failure")
+	tempUnscheduleAccountForTransportError(ctx, repo, account, "synthetic transport failure", 30*time.Second)
 	tempUnscheduleGoogleConfigError(ctx, repo, account.ID, "observation-test")
 	tempUnscheduleEmptyResponse(ctx, repo, account.ID, "observation-test")
 	require.False(t, setModelRateLimitByModelName(ctx, repo, account.ID, "synthetic-model", "observation-test", 429, time.Now().Add(time.Hour), true))
