@@ -2433,9 +2433,7 @@ watch([() => props.account.id, usageRefreshKey], ([accountID, nextKey], [previou
   if (!prevKey || nextKey === prevKey || !shouldFetchUsage.value) return
 
   if (isBatchManaged.value) {
-    if (accountID === previousAccountID) {
-      requestParentBatchUsage(props.account.platform === 'openai' ? { force: true } : undefined)
-    }
+    if (accountID === previousAccountID) requestParentBatchUsage()
     return
   }
 

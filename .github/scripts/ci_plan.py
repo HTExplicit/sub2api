@@ -62,6 +62,8 @@ DOCUMENT_ASSETS = {
     "assets/partners/logos/DataEyesAI.png", "assets/partners/logos/lanox.jpg",
     "assets/partners/logos/cctk.jpg", "assets/partners/logos/modelflare.png",
     "assets/partners/logos/flewip.jpg",
+    "assets/partners/logos/apione.png", "assets/partners/logos/modelgo-dark.svg",
+    "assets/partners/logos/modelgo.svg",
 }
 
 DEPLOY_RULES = {

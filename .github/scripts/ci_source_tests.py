@@ -698,3 +698,27 @@ SOURCE_TEST_FILES["backend/migrations/253_group_image_price_8k.sql"] = [
 group(INTERNAL, "handler/admin/usage_handler pkg/pagination/pagination pkg/response/response",
       "handler/admin/usage_handler_request_type")
 group(SERVICE, "error_passthrough_service", "error_passthrough_service")
+
+# Official v0.2.33. Only these reviewed sources select their sibling tests.
+for source in """
+handler/alpha_search_limiter pkg/antigravity/oauth service/chat_input_audio
+service/claude_code_validator service/claude_reset_credits service/gateway_websearch_block_filter
+service/gemini_native_signature_cleaner service/image_output_accounting
+service/openai_account_bound_history service/openai_encrypted_content_lineage
+service/openai_gateway_grok_cache service/openai_gateway_grok_compact service/openai_request_filtered
+service/payment_refund service/payment_resume_lookup
+""".split():
+    group(INTERNAL, source, source)
+group(INTERNAL, "handler/auth_handler", "handler/auth_forgot_password")
+group(INTERNAL, "handler/payment_handler", "handler/payment_handler_resume")
+group(INTERNAL, "repository/channel_monitor_v2_aggregation", "repository/channel_monitor_v2_repo")
+group(SERVICE, "channel_monitor_v2_error_taxonomy", "channel_monitor_v2")
+group(SERVICE, "gemini_native_grounding", "gemini_native_grounding_billing")
+group(SERVICE, "openai_stream_read_error", "openai_stream_read_failover")
+group(SERVICE, "payment_amounts", "payment_fulfillment payment_order_lifecycle")
+SOURCE_TEST_FILES[SERVICE + "testdata/background_state_system_prompt.txt"] = [
+    SERVICE + "claude_code_validator_test.go",
+]
+SOURCE_TEST_FILES["backend/migrations/254_allow_8k_image_usage.sql"] = [
+    INTERNAL + "repository/migrations_schema_integration_test.go",
+]

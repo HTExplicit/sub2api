@@ -12,7 +12,7 @@ does not prove deployment.
 
 - [.downstream/upstream-base](.downstream/upstream-base) records the integrated
   official stable tag.
-- The [v0.2.32 review](.downstream/upstream-review-v0.2.32.md) records the current
+- The [v0.2.33 review](.downstream/upstream-review-v0.2.33.md) records the current
   integration and retained extension boundaries; earlier reviews keep their paths.
 - [.downstream/upstream-risk.json](.downstream/upstream-risk.json) owns the exact
   Git comparison inputs and complete file lists; historical reviews keep their
@@ -34,8 +34,8 @@ records actual upstream tokens through the official cost path.
 The downstream refusal rewrite/recovery, extra failover/cooldown/probes, retry
 leases and storm windows are retired. Errors, stream completion,
 `incomplete`/`cancelled`/interrupted responses and partial-image usage follow
-official per-protocol behavior. There is no extra strict terminal filter,
-forced pre-first-byte SSE, fixed rejection text, exhausted-model 400 mapping,
+official per-protocol behavior, including queue and first-output SSE keepalives.
+There is no extra strict terminal filter, fixed rejection text, exhausted-model 400 mapping,
 ordinary-failure partial-usage exclusion or pending usage receipt.
 
 Codex uses official default-off identity and the original explicit
